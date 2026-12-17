@@ -1,5 +1,4 @@
-
-import '../lib/models/aluno.dart';
+import 'package:app_uesb_academico/models/aluno.dart';
 
 void main() {
   // 1. Criar um objeto Aluno com os dados solicitados pelo professor.

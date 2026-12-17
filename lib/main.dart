@@ -1,6 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'models/aluno.dart';
+import 'services/database_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const MyApp());
 }
 
@@ -54,18 +64,45 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+  final int _counter = 0;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+
+  Future<void> _testarFirestore() async {
+    final servico = DatabaseService();
+
+    final aluno = Aluno(
+      nome: 'Maria Teste',
+      id: DateTime.now().millisecondsSinceEpoch,
+      anoLetivo: 2026,
+      nota1: 8.0,
+      nota2: 9.0,
+    );
+
+    try {
+      // 1. Salvar aluno
+      await servico.salvarAluno(aluno);
+      print('Aluno salvo com sucesso!');
+
+      // 2. Consultar alunos
+      final alunos = await servico.listarAlunos();
+      print('Quantidade de alunos cadastrados: ${alunos.length}');
+
+      for (final item in alunos) {
+        print('Nome: ${item.nome} | Matrícula: ${item.id}');
+      }
+
+      // 3. Tentar cadastrar a mesma matrícula novamente
+      try {
+        await servico.salvarAluno(aluno);
+      } catch (e) {
+        print('Duplicidade identificada: $e');
+      }
+    } catch (e) {
+      print('Erro no teste do Firestore: $e');
+    }
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -113,10 +150,10 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+      onPressed: _testarFirestore,
+      tooltip: 'Testar Firestore',
+      child: const Icon(Icons.cloud_upload),
+    ),
     );
   }
 }
